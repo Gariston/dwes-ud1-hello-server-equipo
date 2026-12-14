@@ -6,7 +6,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,5 +48,18 @@ class HelloControllerTest {
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
                 .andExpect(jsonPath("$.application").value("hello-server"))
                 .andExpect(jsonPath("$.purpose").value("observe-server-execution"));
+    }
+
+    @Test
+    void returnsNotFoundForUnknownRoute() throws Exception {
+        mockMvc.perform(get("/api/no-existe"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void returnsMethodNotAllowedForPostOnInfo() throws Exception {
+        mockMvc.perform(post("/api/info"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", "GET"));
     }
 }
