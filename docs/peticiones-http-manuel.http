@@ -1,0 +1,18 @@
+@baseUrl = http://localhost:8080
+@acceptJson = application/json
+
+### Inicio HTML
+GET {{baseUrl}}/
+Accept: text/html
+
+### Saludo JSON
+GET {{baseUrl}}/api/hello
+Accept: {{acceptJson}}
+
+### Estado del servidor
+GET {{baseUrl}}/health
+Accept: {{acceptJson}}
+
+### Información de la aplicación
+GET {{baseUrl}}/api/info
+Accept: {{acceptJson}}
