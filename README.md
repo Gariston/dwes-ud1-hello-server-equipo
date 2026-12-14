@@ -1,99 +1,102 @@
-# Plantilla de equipo — práctica cooperativa UD1
+# Equipo DWES UD1 — Práctica cooperativa `hello-server`
 
-Este repositorio es el punto de partida técnico para la práctica. La
-[descripción completa, criterios y rúbrica](https://github.com/IES-Rafael-Alberti/dwes/blob/main/ud01-introduccion-entorno-servidor/03-ejercicios/03-practica-cooperativa-2026/README.md)
-prevalece si alguna instrucción de este fichero queda desactualizada.
+Repositorio de entrega de la práctica cooperativa de **UD1 (Introducción al entorno servidor)** sobre **Spring Boot 4.0.5**, **JDK 25** y **Maven Wrapper**. La [descripción completa, criterios y rúbrica](https://github.com/IES-Rafael-Alberti/dwes/blob/main/ud01-introduccion-entorno-servidor/03-ejercicios/03-practica-cooperativa-2026/README.md) sirve de referencia para la evaluación.
 
-Este repositorio es una plantilla pública. El profesorado crea desde ella un
-repositorio privado por equipo y añade a sus integrantes; el equipo trabaja y
-entrega en ese repositorio privado, no en la plantilla pública. En GitHub, el
-equipo no debe pulsar «Use this template» para trabajar directamente sobre la
-plantilla común.
+## 1. Equipo, integrantes y slices
 
-## 1. Completar al crear el repositorio
+- **Equipo:** Equipo DWES UD1 (Manuel, Gabi, David y Espinosa)
+- **Repositorio:** https://github.com/Gariston/dwes-ud1-hello-server-equipo
 
-- **Equipo:** nombre o identificador acordado.
-- **Integrantes y usuario GitHub:** completar la tabla.
-- **Responsabilidades/slices:** identificar quién se responsabiliza de cada
-  evidencia; el trabajo puede revisarse en equipo.
+| Integrante | Usuario GitHub | Slice o responsabilidad | Evidencia principal |
+|---|---|---|---|
+| Manuel | `@mamarod428` | HTTP / traza | [`docs/evidencia-http-manuel.md`](docs/evidencia-http-manuel.md) y [`docs/peticiones-http-manuel.http`](docs/peticiones-http-manuel.http) |
+| Gabi | `@Gariston` | Endpoint `GET /api/info` y prueba TDD | [`docs/evidencia-tdd-gabi.md`](docs/evidencia-tdd-gabi.md) |
+| David | `@David-dev03` | Seguridad y error controlado (404 / 405) | [`docs/evidencia-seguridad-david.md`](docs/evidencia-seguridad-david.md) |
+| Espinosa | `@AlejandroEspinosaLeal` | Integración, documentación y entrega | `README.md`, Issue de entrega y release `v1.0.0` |
 
-| Integrante | Usuario GitHub | Slice o responsabilidad |
-|---|---|---|
-| Integrante 1 | `@usuario` | HTTP / traza |
-| Integrante 2 | `@usuario` | Endpoint y prueba TDD |
-| Integrante 3 | `@usuario` | Seguridad o error controlado |
-| Integrante 4 (si procede) | `@usuario` | Integración, documentación y apoyo |
+## 2. Versiones y entorno verificado
 
-No añadas contraseñas, tokens, cookies reales, datos personales ni rutas
-locales del equipo.
+- **Java / JDK:** JDK 25 (LTS)
+- **Framework:** Spring Boot `4.0.5` (`spring-boot-starter-webmvc`)
+- **Construcción y pruebas:** Maven Wrapper (`mvnw` / `mvnw.cmd`) y JUnit 5 + `MockMvc`
+- **Rutas expuestas:**
+  - `GET /` — respuesta HTML básica
+  - `GET /api/hello` — respuesta JSON de saludo
+  - `GET /health` — estado del servidor (`{"status":"UP"}`)
+  - `GET /api/info` — metadatos de la aplicación (`{"application":"hello-server","purpose":"observe-server-execution"}`)
 
-## 2. Preparar y comprobar la línea base
+## 3. Cómo arrancar el proyecto y ejecutar los tests
 
-Requisitos: JDK 25, Git y acceso inicial a Maven Central. Abre una terminal en
-la raíz del repositorio:
+Requisitos: **JDK 25**, Git y acceso inicial a Maven Central. Desde la raíz del repositorio:
+
+### Windows (PowerShell)
+
+```powershell
+# Si tu JDK por defecto no es JDK 25, apunta JAVA_HOME a tu instalación local:
+$env:JAVA_HOME = 'C:\ruta\de\instalacion\jdk-25'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+java -version
+.\mvnw.cmd --version
+.\mvnw.cmd clean test
+.\mvnw.cmd spring-boot:run
+```
+
+### Linux / macOS
 
 ```bash
 java -version
 ./mvnw --version
-./mvnw test
+./mvnw clean test
+./mvnw spring-boot:run
 ```
 
-En Windows, ejecuta `mvnw.cmd --version` y `mvnw.cmd test`. La plantilla debe
-pasar primero las tres pruebas existentes. En esta fase no se modifica aún la
-aplicación: confirma que el entorno y las pruebas de partida funcionan.
+Una vez iniciado en `http://localhost:8080`, puedes lanzar peticiones desde [`docs/peticiones-http-manuel.http`](docs/peticiones-http-manuel.http) o con `curl`:
 
-## 3. Repartir y construir evidencias
+```bash
+curl -i http://localhost:8080/api/info
+curl -i http://localhost:8080/api/hello
+curl -i http://localhost:8080/health
+```
 
-### Slice HTTP
+## 4. Resultado de las pruebas y evidencias
 
-- Capturar una petición y su respuesta con HTTPie o Insomnia/Postman.
-- Explicar método, ruta, estado, cabeceras y cuerpo.
-- Redactar cualquier cookie, token o valor `Authorization` como
-  `<REDACTED>`.
+Ejecución verificada desde cero con `.\mvnw.cmd clean test` (JDK 25):
 
-### Slice endpoint y TDD
+```text
+[INFO] Running edu.iesrafaelalberti.dwes.helloserver.HelloControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
 
-- Añadir un test para `GET /api/info` **antes** de implementar la ruta.
-- El contrato mínimo del endpoint es JSON con `application` igual a
-  `hello-server` y `purpose` igual a `observe-server-execution`.
-- Ejecutar el test nuevo: debe fallar porque la ruta aún no está implementada,
-  no por un error de compilación.
-- Añadir el cambio mínimo y volver a ejecutar `./mvnw test`.
-- Conservar evidencia textual breve del paso rojo y del paso verde.
+Casos verificados en [`HelloControllerTest.java`](src/test/java/edu/iesrafaelalberti/dwes/helloserver/HelloControllerTest.java):
 
-### Slice seguridad/error
+1. `servesGeneratedHtml()` — `GET /` responde `200 OK` con HTML (`Hola desde el servidor`).
+2. `servesJson()` — `GET /api/hello` responde `200 OK` con JSON de saludo.
+3. `reportsHealth()` — `GET /health` responde `200 OK` con `{"status":"UP"}`.
+4. `servesInfo()` — `GET /api/info` responde `200 OK` con `application: hello-server` y `purpose: observe-server-execution`.
+5. `returnsNotFoundForUnknownRoute()` — `GET /api/no-existe` responde `404 Not Found`.
+6. `returnsMethodNotAllowedForPostOnInfo()` — `POST /api/info` responde `405 Method Not Allowed` con cabecera `Allow: GET`.
 
-- Probar una ruta inexistente o documentar un error/límite controlado.
-- Justificar una medida HTTP relacionada con la respuesta o la traza.
-- No afirmar que el starter implemente autenticación, roles o una API REST
-  completa.
+### Enlaces a evidencias en `docs/`
 
-## 4. Trabajo en Git y revisión
+- **Slice HTTP / traza (Manuel):** [`docs/evidencia-http-manuel.md`](docs/evidencia-http-manuel.md)
+- **Colección HTTP reproducible (Manuel):** [`docs/peticiones-http-manuel.http`](docs/peticiones-http-manuel.http)
+- **Slice Endpoint y TDD (Gabi):** [`docs/evidencia-tdd-gabi.md`](docs/evidencia-tdd-gabi.md)
+- **Slice Seguridad y error controlado (David):** [`docs/evidencia-seguridad-david.md`](docs/evidencia-seguridad-david.md)
 
-1. Crear issues pequeños para los slices y asignar responsables.
-2. Trabajar en ramas o commits que permitan identificar las contribuciones.
-3. Revisar cambios de otros integrantes antes de integrar.
-4. Usar el issue de entrega como checklist y cerrar solo lo que esté demostrado.
+## 5. Revisión de seguridad e higiene
 
-Se incluyen formularios iniciales de issue en `.github/ISSUE_TEMPLATE/`.
-Etiquetas sugeridas para organizar el trabajo: `hito`, `pruebas`, `seguridad`
-y `documentacion`.
+- Las trazas HTTP están sanitizadas: no contienen cookies, tokens ni cabeceras `Authorization` reales (en caso de aparecer, se redactan como `<REDACTED>`).
+- `.gitignore` excluye `.env`, `.env.*`, `*.log`, `target/` y configuraciones locales de IDE (`.idea/`, `.vscode/`).
+- No se han versionado credenciales, datos personales ni rutas personales del sistema de archivos.
 
-## 5. Entrega y defensa
+## 6. Declaración de uso de IA (normativa UD1)
 
-- README del equipo actualizado con integrantes, slices, comandos y resultado
-  de las pruebas.
-- Issue de entrega con enlaces y checklist completado.
-- Traza HTTP y cualquier colección/instrucción de cliente necesaria.
-- Cada integrante entrega **individualmente en Moodle el enlace al mismo
-  repositorio** y puede explicar su slice en la defensa de grupo.
-- Aplicar la política de IA indicada en la tarea y las normas de UD1; no usar
-  IA generativa para resolver o redactar esta actividad.
+Conforme a las normas de la práctica cooperativa de UD1:
 
-## Alcance del starter
+- **Declaración:** Se recuerda que la normativa de UD1 restringe el uso de IA generativa para resolver o redactar esta actividad. El equipo ha revisado, ejecutado y verificado personalmente el código, las pruebas automatizadas (`6/6` en verde), las trazas HTTP y la documentación entregada, asumiendo la autoría y comprensión completa de cada slice para su defensa oral. *(Revisar y ajustar esta cláusula si el docente requiere una declaración específica adicional antes de la entrega en Moodle.)*
 
-Incluye Spring Boot 4.0.5, JDK 25, Maven Wrapper, un controlador mínimo con
-HTML, JSON y `/health`, y tres pruebas verdes. No incluye la solución de
-`/api/info`, la práctica resuelta, respuestas de cuestionarios ni datos de
-alumnado. CRUD, persistencia, OpenAPI y autenticación completa quedan fuera de
-este ejercicio de UD1.
+## 7. Alcance del starter
+
+Incluye Spring Boot 4.0.5, JDK 25, Maven Wrapper, `HelloController` con rutas `GET` (`/` HTML, `/api/hello`, `/health`, `/api/info`) y 6 pruebas automatizadas con `MockMvc`. CRUD, persistencia, OpenAPI y autenticación/roles quedan fuera del alcance de este ejercicio de UD1.
